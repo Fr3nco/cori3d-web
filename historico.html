@@ -151,7 +151,7 @@
           </div>
 
           <div id="pendingListContainer" class="space-y-2 mt-3">
-            <p class="text-xs text-slate-400 py-8 text-center">Cargando pedidos en tiempo real...</p>
+            <p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver los pedidos.</p>
           </div>
         </div>
 
@@ -166,7 +166,7 @@
           </div>
 
           <div id="historyListContainer" class="space-y-2 mt-3">
-            <p class="text-xs text-slate-400 py-8 text-center">Cargando historial...</p>
+            <p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver el historial.</p>
           </div>
         </div>
 
@@ -243,7 +243,7 @@
             </div>
 
             <div id="profitsListContainer" class="divide-y divide-slate-100 mt-2">
-              <p class="text-xs text-slate-400 py-8 text-center">Calculando balances...</p>
+              <p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver el balance.</p>
             </div>
           </div>
         </div>
@@ -379,6 +379,8 @@
       measurementId: "G-PCVLY0WW55"
     };
 
+    const ADMIN_EMAIL = "francocorignali@gmail.com";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
@@ -417,7 +419,8 @@
       const mainSection = document.getElementById('mainSection');
       const emailBadge = document.getElementById('userEmailBadge');
 
-      if (user) {
+      if (user && user.email === ADMIN_EMAIL) {
+        // Sesión válida de administrador
         loginSection.classList.add('hidden');
         mainSection.classList.remove('hidden');
         if (emailBadge) emailBadge.textContent = `Sesión: ${user.email}`;
@@ -429,11 +432,50 @@
           }, (err) => console.error("Error en histórico:", err));
         }
 
-        initScratchpadListener();
+        if (!unsubscribeScratchpad) {
+          initScratchpadListener();
+        }
       } else {
+        // Sin sesión o usuario no autorizado: cortar escuchas y vaciar memoria/DOM
         if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
         if (unsubscribeScratchpad) { unsubscribeScratchpad(); unsubscribeScratchpad = null; }
+
         historyRecords = [];
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+
+        const pendingList = document.getElementById('pendingListContainer');
+        const historyList = document.getElementById('historyListContainer');
+        const profitsList = document.getElementById('profitsListContainer');
+        const monthlyContainer = document.getElementById('monthlyTotalsContainer');
+        const individualContainer = document.getElementById('individualSalesContainer');
+        const scratchpad = document.getElementById('adminScratchpad');
+
+        if (pendingList) pendingList.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver los pedidos.</p>';
+        if (historyList) historyList.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver el historial.</p>';
+        if (profitsList) profitsList.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Iniciá sesión para ver el balance.</p>';
+        if (monthlyContainer) monthlyContainer.innerHTML = '';
+        if (individualContainer) individualContainer.innerHTML = '';
+        if (scratchpad) scratchpad.value = '';
+
+        const setElText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        setElText('pendingBadgeCount', '0');
+        setElText('historyBadgeCount', '0');
+        setElText('pendingListBadge', '0 pendientes');
+        setElText('historyListBadge', '0 cobrados');
+        setElText('completedCountBadge', '0 piezas');
+        setElText('individualSalesCount', '0 ventas');
+        setElText('displayNetProfit', '$0');
+        setElText('displayGrossRevenue', '$0');
+        setElText('displayTotalCost', '$0');
+        setElText('userEmailBadge', 'Sesión protegida');
+
         mainSection.classList.add('hidden');
         loginSection.classList.remove('hidden');
       }
