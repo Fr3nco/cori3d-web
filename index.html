@@ -46,7 +46,6 @@
 
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-white">
 
-  <!-- Header Principal -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 sm:gap-4">
@@ -69,7 +68,6 @@
     </div>
   </header>
 
-  <!-- Carrusel -->
   <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-6 w-full">
     <div class="relative bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl aspect-[16/10] sm:aspect-[21/9] min-h-[260px] sm:min-h-[360px] flex items-center">
       <div id="carouselContainer" class="relative w-full h-full"></div>
@@ -83,10 +81,8 @@
     </div>
   </section>
 
-  <!-- Catálogo -->
   <main id="catalogo" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-16 w-full flex-grow">
     
-    <!-- BARRA FLOTANTE / STICKY: Búsqueda y Botón de Filtros -->
     <div class="sticky top-16 sm:top-20 z-30 bg-slate-50/95 backdrop-blur-md pt-2 pb-3 border-b border-slate-200/80 transition-all">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
@@ -98,7 +94,6 @@
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          <!-- Buscador -->
           <div class="relative flex-grow sm:w-64">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <i class="ph-bold ph-magnifying-glass text-base"></i>
@@ -115,7 +110,6 @@
             </button>
           </div>
 
-          <!-- Botón Filtros -->
           <button onclick="toggleFilterPanel()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-xs active:scale-95 flex-shrink-0 cursor-pointer">
             <i class="ph-bold ph-sliders-horizontal text-brand-600 text-sm"></i>
             <span>Filtros</span>
@@ -130,7 +124,6 @@
       </div>
     </div>
 
-    <!-- Panel Desplegable de Filtros -->
     <div id="filterPanel" class="hidden mt-3 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <h3 class="text-xs font-black text-slate-900 uppercase">Filtros Avanzados</h3>
@@ -159,7 +152,6 @@
       </div>
     </div>
 
-    <!-- Grilla de productos -->
     <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 pt-4"></div>
 
     <div id="noResultsNotice" class="hidden py-12 text-center">
@@ -169,7 +161,6 @@
     </div>
   </main>
 
-  <!-- Modal Detalle -->
   <div id="detailModal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 opacity-0 pointer-events-none transition-all duration-200">
     <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onclick="closeDetailModal()"></div>
 
@@ -197,7 +188,6 @@
               <span id="modalSelectedVariantLabel" class="text-xs font-semibold text-brand-600 hidden"></span>
             </div>
 
-            <!-- Selector de Variantes -->
             <div id="modalVariantsWrapper" class="mt-3 hidden">
               <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1.5">
                 Seleccioná una opción:
@@ -227,7 +217,6 @@
     <span id="toastMessage">Enlace copiado al portapapeles</span>
   </div>
 
-  <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
@@ -302,7 +291,7 @@
       onSnapshot(productsCol, (snapshot) => {
         products = snapshot.docs.map(doc => doc.data());
         refreshAllViews();
-        checkUrlHash(); // Abre el modal si el link compartido traía el hash #product-ID
+        checkUrlHash();
       });
     }
 
@@ -674,7 +663,6 @@
       window.open(`https://wa.me/5491123539321?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    // FUNCIÓN ROBUSTA DE COMPARTIR (Navegador nativo en celular + Clipboard API seguro)
     async function shareProduct() {
       if (!activeProductInModal) return;
 
@@ -682,7 +670,6 @@
       const title = `${activeProductInModal.title} | Cori3D`;
       const text = `Mirá esta pieza en Cori3D: ${activeProductInModal.title}`;
 
-      // 1. Si el dispositivo soporta el menú nativo de compartir (Celulares Android/iOS)
       if (navigator.share) {
         try {
           await navigator.share({ title, text, url });
@@ -691,12 +678,11 @@
           if (err.name !== 'AbortError') {
             console.warn("Share fallback:", err);
           } else {
-            return; // El usuario simplemente canceló el menú
+            return;
           }
         }
       }
 
-      // 2. Si es PC o no soporta navigator.share, copia al portapapeles moderno
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(url);
@@ -707,7 +693,6 @@
         }
       }
 
-      // 3. Fallback manual con textarea si todo lo anterior falla
       try {
         const temp = document.createElement("textarea");
         temp.value = url;
