@@ -11,7 +11,6 @@
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <!-- Chart.js para el gráfico de líneas -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <script>
@@ -41,7 +40,6 @@
 
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans p-3 sm:p-8">
 
-  <!-- ==================== PANTALLA DE LOGIN ==================== -->
   <div id="loginSection" class="min-h-[80vh] flex items-center justify-center w-full">
     <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-200 w-full max-w-md">
       <div class="flex items-center gap-3 mb-6">
@@ -72,9 +70,7 @@
     </div>
   </div>
 
-  <!-- ==================== CONTENIDO PRIVADO (HISTÓRICO & GANANCIAS) ==================== -->
   <div id="mainSection" class="hidden max-w-7xl mx-auto w-full">
-    <!-- Barra Superior -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-xl">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-xl sm:text-2xl font-bold">
@@ -97,7 +93,6 @@
       </div>
     </div>
 
-    <!-- Navegación por 4 Solapas -->
     <div class="flex items-center gap-2 mt-4 sm:mt-6 overflow-x-auto pb-1">
       <button 
         id="tabBtnPending" 
@@ -134,13 +129,10 @@
       </button>
     </div>
 
-    <!-- Layout en 2 Columnas -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-3 sm:mt-4">
       
-      <!-- Columna Principal -->
       <div class="lg:col-span-8 space-y-4">
 
-        <!-- SOLAPA 1: PEDIDOS PENDIENTES -->
         <div id="sectionPending" class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100">
             <div>
@@ -155,7 +147,6 @@
           </div>
         </div>
 
-        <!-- SOLAPA 2: HISTORIAL PEDIDOS (COBRADOS) -->
         <div id="sectionHistory" class="hidden bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100">
             <div>
@@ -170,7 +161,6 @@
           </div>
         </div>
 
-        <!-- SOLAPA 3: GANANCIAS (TOTALES & CARGA MANUAL) -->
         <div id="sectionProfits" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-emerald-600 text-white p-4 rounded-3xl shadow-sm border border-emerald-500">
@@ -192,7 +182,6 @@
             </div>
           </div>
 
-          <!-- Formulario Venta Manual -->
           <div class="bg-amber-50/70 rounded-3xl p-4 sm:p-5 border border-amber-200 shadow-sm">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center font-bold">
@@ -248,7 +237,6 @@
           </div>
         </div>
 
-        <!-- SOLAPA 4: MÉTRICAS & EVOLUCIÓN -->
         <div id="sectionMetrics" class="hidden space-y-4">
           
           <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200">
@@ -285,7 +273,6 @@
             </div>
 
             <div id="monthlyTotalsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-3">
-              <!-- Renderizado por JS -->
             </div>
           </div>
 
@@ -302,7 +289,6 @@
             </div>
 
             <div id="individualSalesContainer" class="divide-y divide-slate-100 mt-2 max-h-96 overflow-y-auto">
-              <!-- Renderizado por JS -->
             </div>
           </div>
 
@@ -310,7 +296,6 @@
 
       </div>
 
-      <!-- Columna Lateral: Bloc de Notas -->
       <div class="lg:col-span-4">
         <div class="sticky top-6 bg-amber-50/80 rounded-3xl p-5 border border-amber-200/90 shadow-sm flex flex-col h-[560px]">
           <div class="flex items-center justify-between pb-3 border-b border-amber-200/60">
@@ -349,7 +334,6 @@
     <span id="toastMessage">Operación exitosa</span>
   </div>
 
-  <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { 
@@ -413,14 +397,12 @@
       }
     };
 
-    // CONTROL DE AUTENTICACIÓN
     onAuthStateChanged(auth, (user) => {
       const loginSection = document.getElementById('loginSection');
       const mainSection = document.getElementById('mainSection');
       const emailBadge = document.getElementById('userEmailBadge');
 
       if (user && user.email === ADMIN_EMAIL) {
-        // Sesión válida de administrador
         loginSection.classList.add('hidden');
         mainSection.classList.remove('hidden');
         if (emailBadge) emailBadge.textContent = `Sesión: ${user.email}`;
@@ -436,7 +418,6 @@
           initScratchpadListener();
         }
       } else {
-        // Sin sesión o usuario no autorizado: cortar escuchas y vaciar memoria/DOM
         if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
         if (unsubscribeScratchpad) { unsubscribeScratchpad(); unsubscribeScratchpad = null; }
 
@@ -508,7 +489,6 @@
       }
     }
 
-    // SINCRONIZACIÓN DEL BLOC DE NOTAS
     function initScratchpadListener() {
       const textarea = document.getElementById('adminScratchpad');
       const charCount = document.getElementById('noteCharCount');
@@ -627,7 +607,6 @@
       }
     }
 
-    // SOLAPA 1: PENDIENTES
     function renderPendingList(items) {
       const container = document.getElementById('pendingListContainer');
       if (!container) return;
@@ -721,7 +700,6 @@
       });
     }
 
-    // SOLAPA 2: HISTORIAL
     function renderHistoryList(items) {
       const container = document.getElementById('historyListContainer');
       if (!container) return;
@@ -788,7 +766,6 @@
       });
     }
 
-    // SOLAPA 3: GANANCIAS
     function renderProfitsDashboard(items) {
       const container = document.getElementById('profitsListContainer');
       const badgeCompleted = document.getElementById('completedCountBadge');
@@ -870,7 +847,6 @@
       document.getElementById('displayTotalCost').textContent = `$${totalCost}`;
     }
 
-    // SOLAPA 4: MÉTRICAS
     function renderMetricsDashboard(items) {
       const monthlyContainer = document.getElementById('monthlyTotalsContainer');
       const individualContainer = document.getElementById('individualSalesContainer');
@@ -1064,7 +1040,6 @@
       });
     }
 
-    // EVENTOS DRAG & DROP
     function setupDragEvents(card) {
       card.addEventListener('dragstart', (e) => {
         draggedElement = card;
